@@ -8,7 +8,7 @@ public class TestDb {
         Cotizacion cot = new Cotizacion();
         CotizacionDb db = new CotizacionDb();
 
-        // llenar la cotizacion de prueba
+        
         cot.setNumCotizacion("COT-001");
         cot.setDescripcion("Laptop de prueba");
         cot.setPrecio(20000.0f);

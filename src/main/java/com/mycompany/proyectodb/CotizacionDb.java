@@ -15,10 +15,10 @@ public class CotizacionDb implements dbMetodos {
     public CotizacionDb() {
         this.MYSQLDRIVER = "com.mysql.cj.jdbc.Driver";
         //
-        this.MYSQLURLDB = "jdbc:mysql://localhost:3306/sistemas?user=root&password=230520Jfvv";
+        this.MYSQLURLDB = "jdbc:mysql://localhost:3306/sistemas?user=root&password=12345";
     }
 
-    // implementar los metodos de la interface dbMetodos
+    
     @Override
     public boolean abrir() {
         boolean exito = false;
@@ -63,7 +63,7 @@ public class CotizacionDb implements dbMetodos {
             this.sqlConsulta.setFloat(3, cot.getPrecio());
             this.sqlConsulta.setFloat(4, cot.getPorcentaje());
             this.sqlConsulta.setInt(5, cot.getPlazos());
-            this.sqlConsulta.setDate(6, cot.getFecha()); // debe ser java.sql.Date
+            this.sqlConsulta.setDate(6, cot.getFecha()); 
             this.sqlConsulta.setInt(7, cot.getStatus());
 
             id = this.sqlConsulta.executeUpdate();
@@ -103,7 +103,7 @@ public class CotizacionDb implements dbMetodos {
         return id;
     }
 
-    // habilitar: status = 0 (activa)
+    
     @Override
     public int habilitar(int id) {
         int idres = 0;
@@ -122,7 +122,7 @@ public class CotizacionDb implements dbMetodos {
         return idres;
     }
 
-    // deshabilitar: status = 1 (no activa)
+    
     @Override
     public int deshabilitar(int id) {
         int idres = 0;
@@ -141,10 +141,10 @@ public class CotizacionDb implements dbMetodos {
         return idres;
     }
 
-    // buscar por id: regresa una Cotizacion o null si no existe
+    
     @Override
     public Object buscarId(int id) {
-        Cotizacion cot = null;
+        Cotizacion cot = new Cotizacion();
         try {
             this.abrir();
             this.consulta = "SELECT * FROM Cotizacion WHERE idCotizacion = ?;";
@@ -152,7 +152,14 @@ public class CotizacionDb implements dbMetodos {
             this.sqlConsulta.setInt(1, id);
             this.registro = this.sqlConsulta.executeQuery();
             if (this.registro.next()) {
-                cot = this.leerCotizacion(this.registro);
+                cot.setIdCotizacion(this.registro.getInt("idCotizacion"));
+                cot.setNumCotizacion(this.registro.getString("numCotizacion"));
+                cot.setDescripcion(this.registro.getString("descripcion"));
+                cot.setPrecio(this.registro.getFloat("precio"));
+                cot.setPorcentaje(this.registro.getFloat("porcentaje"));
+                cot.setPlazos(this.registro.getInt("plazos"));
+                cot.setFecha(this.registro.getDate("fecha"));
+                cot.setStatus(this.registro.getInt("status"));
             }
             this.cerrar();
         } catch (SQLException e) {
@@ -161,8 +168,6 @@ public class CotizacionDb implements dbMetodos {
         return cot;
     }
 
-    // regresa las cotizaciones activas (status = 0)
-    // Quien lo use debe llamar a cerrar() cuando termine de leerlo.
     @Override
     public ResultSet buscarActivos() {
         this.registro = null;
@@ -177,7 +182,7 @@ public class CotizacionDb implements dbMetodos {
         return this.registro;
     }
 
-    // regresa las cotizaciones no activas (status = 1)
+    
     @Override
     public ResultSet buscarNoActivos() {
         this.registro = null;
@@ -192,7 +197,7 @@ public class CotizacionDb implements dbMetodos {
         return this.registro;
     }
 
-    // borrar fisicamente el registro
+    
     @Override
     public int borrar(int id) {
         int idres = 0;
@@ -210,10 +215,10 @@ public class CotizacionDb implements dbMetodos {
         return idres;
     }
 
-    // buscar por numero de cotizacion: regresa una Cotizacion o null
+    
     @Override
     public Object buscar(String num) {
-        Cotizacion cot = null;
+        Cotizacion cot = new Cotizacion();
         try {
             this.abrir();
             this.consulta = "SELECT * FROM Cotizacion WHERE numCotizacion = ?;";
@@ -221,7 +226,14 @@ public class CotizacionDb implements dbMetodos {
             this.sqlConsulta.setString(1, num);
             this.registro = this.sqlConsulta.executeQuery();
             if (this.registro.next()) {
-                cot = this.leerCotizacion(this.registro);
+                cot.setIdCotizacion(this.registro.getInt("idCotizacion"));
+                cot.setNumCotizacion(this.registro.getString("numCotizacion"));
+                cot.setDescripcion(this.registro.getString("descripcion"));
+                cot.setPrecio(this.registro.getFloat("precio"));
+                cot.setPorcentaje(this.registro.getFloat("porcentaje"));
+                cot.setPlazos(this.registro.getInt("plazos"));
+                cot.setFecha(this.registro.getDate("fecha"));
+                cot.setStatus(this.registro.getInt("status"));
             }
             this.cerrar();
         } catch (SQLException e) {
@@ -230,17 +242,38 @@ public class CotizacionDb implements dbMetodos {
         return cot;
     }
 
-    // metodo auxiliar: convierte la fila actual del ResultSet en un objeto Cotizacion
-    private Cotizacion leerCotizacion(ResultSet rs) throws SQLException {
-        Cotizacion cot = new Cotizacion();
-        cot.setIdCotizacion(rs.getInt("idCotizacion"));
-        cot.setNumCotizacion(rs.getString("numCotizacion"));
-        cot.setDescripcion(rs.getString("descripcion"));
-        cot.setPrecio(rs.getFloat("precio"));
-        cot.setPorcentaje(rs.getFloat("porcentaje"));
-        cot.setPlazos(rs.getInt("plazos"));
-        cot.setFecha(rs.getDate("fecha"));
-        cot.setStatus(rs.getInt("status"));
-        return cot;
+    
+    
+   
+    public void mostrarTabla(ResultSet r, javax.swing.JTable tabla) {
+        if (r == null) {
+            return;
+        }
+        javax.swing.table.DefaultTableModel modelo = new javax.swing.table.DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        try {
+            ResultSetMetaData meta = r.getMetaData();
+            int columnas = meta.getColumnCount();
+            for (int i = 1; i <= columnas; i++) {
+                modelo.addColumn(meta.getColumnName(i));
+            }
+            while (r.next()) {
+                Object[] fila = new Object[columnas];
+                for (int i = 0; i < columnas; i++) {
+                    fila[i] = r.getObject(i + 1);
+                }
+                modelo.addRow(fila);
+            }
+            tabla.setModel(modelo);
+        } catch (SQLException e) {
+            System.err.println("Surgio error al meter en la tabla " + e.getMessage());
+        } finally {
+            this.cerrar();
+        }
     }
+    
 }

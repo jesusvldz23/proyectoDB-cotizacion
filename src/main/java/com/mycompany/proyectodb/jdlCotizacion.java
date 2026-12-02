@@ -4,6 +4,7 @@
  */
 package com.mycompany.proyectodb;
 
+import java.sql.ResultSet;
 import java.util.Calendar;
 import java.util.Locale;
 import javax.swing.JOptionPane;
@@ -31,15 +32,15 @@ public class jdlCotizacion extends javax.swing.JDialog {
         this.setLocationRelativeTo(null);
         this.limpiar();
         this.deshabilitar();
+        this.llenarTabla(0);
     }
 
-    // Pega TODO esto debajo del constructor, ANTES del bloque gris "Generated Code".
 
-    // ================== metodos de utileria ==================
-
-    // 13. limpiar: restablece los campos del formulario
+   
+    //limpiar
     public void limpiar() {
-        this.jdcFecha.setDate(Calendar.getInstance().getTime()); // fecha de hoy
+        this.lblId.setText("");
+        this.jdcFecha.setDate(Calendar.getInstance().getTime());
         this.txtDescripcion.setText("");
         this.txtNumCotizacion.setText("");
         this.txtPrecio.setText("");
@@ -51,7 +52,7 @@ public class jdlCotizacion extends javax.swing.JDialog {
         this.txtNumCotizacion.requestFocus();
     }
 
-    // 14. habilitar: activa los componentes para capturar informacion
+    // habilitar
     public void habilitar() {
         this.txtNumCotizacion.setEnabled(true);
         this.txtDescripcion.setEnabled(true);
@@ -65,7 +66,7 @@ public class jdlCotizacion extends javax.swing.JDialog {
         this.btnGuardar.setEnabled(true);
     }
 
-    // 15. deshabilitar: bloquea los componentes de captura
+    // deshabilitar
     public void deshabilitar() {
         this.txtNumCotizacion.setEnabled(false);
         this.txtDescripcion.setEnabled(false);
@@ -81,7 +82,7 @@ public class jdlCotizacion extends javax.swing.JDialog {
         this.btnHabilitar.setEnabled(false);
     }
 
-    // 16. validar: comprueba que los campos obligatorios tengan informacion
+    //validar
     public boolean validar() {
         boolean exito = true;
         if (this.txtNumCotizacion.getText().isEmpty()
@@ -92,16 +93,19 @@ public class jdlCotizacion extends javax.swing.JDialog {
         return exito;
     }
 
-    // 17. llenarObjeto: crea un objeto Cotizacion con los datos capturados
+   
     public Cotizacion llenarObjeto() {
         int plazos = 0;
         Cotizacion con = new Cotizacion();
+        if (!this.lblId.getText().isEmpty()) {
+        con.setIdCotizacion(Integer.parseInt(this.lblId.getText()));
+    }
         con.setNumCotizacion(this.txtNumCotizacion.getText());
         con.setDescripcion(this.txtDescripcion.getText());
         con.setPrecio(Float.parseFloat(this.txtPrecio.getText()));
         con.setPorcentaje(Float.parseFloat(this.spnPorcentaje.getValue().toString()));
 
-        // fecha (debe ser java.sql.Date)
+        // fecha
         java.util.Date fecha = this.jdcFecha.getDate();
         if (fecha == null) {
             fecha = Calendar.getInstance().getTime();
@@ -116,8 +120,9 @@ public class jdlCotizacion extends javax.swing.JDialog {
         return con;
     }
 
-    // 18. mostrarDatos: presenta la informacion de una cotizacion en la interfaz
+    
     public void mostrarDatos(Cotizacion con) {
+        this.lblId.setText(String.valueOf(con.getIdCotizacion()));
         this.txtNumCotizacion.setText(con.getNumCotizacion());
         this.txtDescripcion.setText(con.getDescripcion());
         this.txtPrecio.setText(String.valueOf(con.getPrecio()));
@@ -134,9 +139,24 @@ public class jdlCotizacion extends javax.swing.JDialog {
         this.lblPagoMensual.setText(String.format(Locale.US, "$ %.2f", con.calcularPagoMensual()));
     }
 
-    // 19. mostrarMensaje: muestra mensajes informativos al usuario
+    
     void mostrarMensaje(String msg, String titulo) {
         JOptionPane.showMessageDialog(this, msg, titulo, JOptionPane.INFORMATION_MESSAGE);
+    }
+    
+    public void llenarTabla(int status) {
+        CotizacionDb db = new CotizacionDb();
+        ResultSet rs;
+        if (status == 0) {
+            // mostrar activas
+            rs = db.buscarActivos();
+            db.mostrarTabla(rs, tbDatos);
+        }
+        if (status == 1) {
+            // mostrar no activas
+            rs = db.buscarNoActivos();
+            db.mostrarTabla(rs, tbDatos);
+        }
     }
     
     /**
@@ -185,6 +205,7 @@ public class jdlCotizacion extends javax.swing.JDialog {
         txtDescripcion = new javax.swing.JTextField();
         txtNumCotizacion = new javax.swing.JTextField();
         jLabel11 = new javax.swing.JLabel();
+        lblId = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Cotizacion");
@@ -206,14 +227,17 @@ public class jdlCotizacion extends javax.swing.JDialog {
         btnNuevo.setBounds(490, 70, 110, 23);
 
         btnGuardar.setText("Guardar");
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
         getContentPane().add(btnGuardar);
         btnGuardar.setBounds(490, 110, 110, 23);
 
         btnDeshabilitar.setText("Deshabilitar");
+        btnDeshabilitar.addActionListener(this::btnDeshabilitarActionPerformed);
         getContentPane().add(btnDeshabilitar);
         btnDeshabilitar.setBounds(490, 150, 110, 20);
 
         btnHabilitar.setText("Habilitar");
+        btnHabilitar.addActionListener(this::btnHabilitarActionPerformed);
         getContentPane().add(btnHabilitar);
         btnHabilitar.setBounds(490, 180, 110, 20);
 
@@ -300,7 +324,6 @@ public class jdlCotizacion extends javax.swing.JDialog {
         rdb12.setFont(new java.awt.Font("Helvetica Neue", 0, 12)); // NOI18N
         rdb12.setSelected(true);
         rdb12.setText("12 meses");
-        rdb12.addActionListener(this::rdb12ActionPerformed);
         getContentPane().add(rdb12);
         rdb12.setBounds(70, 150, 74, 19);
 
@@ -339,7 +362,7 @@ public class jdlCotizacion extends javax.swing.JDialog {
         jScrollPane1.setViewportView(tbDatos);
 
         getContentPane().add(jScrollPane1);
-        jScrollPane1.setBounds(22, 340, 480, 110);
+        jScrollPane1.setBounds(22, 340, 580, 110);
 
         jLabel10.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
         jLabel10.setText("Mis Cotizaciones");
@@ -347,8 +370,6 @@ public class jdlCotizacion extends javax.swing.JDialog {
         jLabel10.setBounds(300, 300, 120, 30);
         getContentPane().add(txtPrecio);
         txtPrecio.setBounds(130, 120, 64, 23);
-
-        txtDescripcion.addActionListener(this::txtDescripcionActionPerformed);
         getContentPane().add(txtDescripcion);
         txtDescripcion.setBounds(130, 50, 170, 30);
         getContentPane().add(txtNumCotizacion);
@@ -358,25 +379,46 @@ public class jdlCotizacion extends javax.swing.JDialog {
         jLabel11.setText("Fecha");
         getContentPane().add(jLabel11);
         jLabel11.setBounds(380, 10, 37, 17);
+        getContentPane().add(lblId);
+        lblId.setBounds(180, 0, 0, 0);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
         // TODO add your handling code here:
+     
+    Cotizacion resCotizacion;
+CotizacionDb db = new CotizacionDb();
+
+if (!this.txtNumCotizacion.getText().isBlank()) {
+    resCotizacion = (Cotizacion) db.buscar(this.txtNumCotizacion.getText());
+    if (resCotizacion.getIdCotizacion() > 0) {
+        this.mostrarDatos(resCotizacion);
+
+        if (resCotizacion.getStatus() == 1) {
+           
+            this.deshabilitar();
+            this.btnHabilitar.setEnabled(true);
+        } else {
+           
+            this.habilitar();
+            this.btnDeshabilitar.setEnabled(true);
+        }
+    } else {
+        this.mostrarMensaje("No se encontro, o surgio un error", "Cotizacion");
+    }
+} else {
+    this.mostrarMensaje("Falto capturar numero", "Cotizacion");
+}
+        
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
         // TODO add your handling code here:
+    int x = this.cmbStatus.getSelectedIndex();
+    this.llenarTabla(x);
     }//GEN-LAST:event_cmbStatusActionPerformed
-
-    private void rdb12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rdb12ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_rdb12ActionPerformed
-
-    private void txtDescripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDescripcionActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtDescripcionActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
     
@@ -399,6 +441,63 @@ public class jdlCotizacion extends javax.swing.JDialog {
       this.dispose();
 }
     }//GEN-LAST:event_btnCerrarActionPerformed
+
+    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        // TODO add your handling code here:
+        Cotizacion resCotizacion;
+Cotizacion cotizacion;
+CotizacionDb db = new CotizacionDb();
+
+if (this.validar()) {
+    try {
+        cotizacion = this.llenarObjeto();
+        resCotizacion = (Cotizacion) db.buscar(this.txtNumCotizacion.getText());
+
+        if (resCotizacion.getIdCotizacion() > 0) {
+            
+            cotizacion.setIdCotizacion(resCotizacion.getIdCotizacion());
+            int id = db.actualizar(cotizacion);
+            if (id > 0) this.mostrarMensaje("Se actualizo con exito", "Cotizacion");
+            else this.mostrarMensaje("No se encontro Id, o surgio un error al Actualizar", "Cotizacion");
+        } else {
+            
+            int id = db.insertar(cotizacion);
+            if (id > 0) this.mostrarMensaje("Se agrego con exito", "Cotizacion");
+            else this.mostrarMensaje("No se encontro Id, o surgio un error al Insertar", "Cotizacion");
+        }
+
+        this.llenarTabla(this.cmbStatus.getSelectedIndex());
+        this.deshabilitar();
+        this.limpiar();
+    } catch (NumberFormatException e) {
+        this.mostrarMensaje("El precio debe ser un numero", "Cotizacion");
+    }
+} else {
+    this.mostrarMensaje("Faltaron informacion", "Cotizacion");
+}
+    }//GEN-LAST:event_btnGuardarActionPerformed
+
+    private void btnDeshabilitarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeshabilitarActionPerformed
+        // TODO add your handling code here:
+    CotizacionDb db = new CotizacionDb();
+    db.deshabilitar(Integer.parseInt(this.lblId.getText()));
+    int status = this.cmbStatus.getSelectedIndex();
+    this.llenarTabla(status);
+    this.mostrarMensaje("Se deshabilito el registro", "Cotizacion");
+    this.deshabilitar();
+    this.limpiar();
+    }//GEN-LAST:event_btnDeshabilitarActionPerformed
+
+    private void btnHabilitarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHabilitarActionPerformed
+        // TODO add your handling code here:
+    CotizacionDb db = new CotizacionDb();
+    db.habilitar(Integer.parseInt(this.lblId.getText()));
+    int status = this.cmbStatus.getSelectedIndex();
+    this.llenarTabla(status);
+    this.mostrarMensaje("Se habilito el registro", "Cotizacion");
+    this.deshabilitar();
+    this.limpiar();
+    }//GEN-LAST:event_btnHabilitarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -462,6 +561,7 @@ public class jdlCotizacion extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblId;
     private javax.swing.JLabel lblPagoInicial;
     private javax.swing.JLabel lblPagoMensual;
     private javax.swing.JLabel lblTotalFin;

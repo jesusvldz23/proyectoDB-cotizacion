@@ -11,7 +11,7 @@ public class Cotizacion {
     private float precio;
     private int plazos;
     private Date fecha;
-    private int status; // 0 = activa, 1 = deshabilitada
+    private int status; 
 
     // constructor por omision
     public Cotizacion() {
@@ -65,21 +65,21 @@ public class Cotizacion {
 
     // metodos de comportamiento
 
-    // pago inicial = precio * (porcentaje / 100)
+   
     public float calcularPagoInicial() {
         float pago = 0.0f;
         pago = this.precio * (this.porcentaje / 100);
         return pago;
     }
 
-    // total a financiar = precio - pago inicial
+
     public float calcularTotalFin() {
         float total = 0.0f;
         total = this.precio - this.calcularPagoInicial();
         return total;
     }
 
-    // pago mensual = total a financiar / plazos
+    
     public float calcularPagoMensual() {
         float pago = 0.0f;
         if (this.plazos > 0) {
